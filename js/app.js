@@ -1,7 +1,10 @@
 (() => {
   const $ = s => document.querySelector(s);
   const CFG = window.E4U_CONFIG;
-  const API = CFG.BACKEND_URL.replace(/\/$/, '');
+  let API = String(CFG.BACKEND_URL || '').trim().replace(/\/+$/, '');
+  if (API && !/^https?:\/\//i.test(API)) API = 'https://' + API;
+  const API_HOST = (() => { try { return new URL(API).host; } catch { return API; } })();
+  const NOT_SET = !API || /YOUR-USERNAME/i.test(API);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let account = null, jobId = null, timer = null, logShown = 0, questionsShown = false, fileOk = false;
 
@@ -40,7 +43,7 @@
         let data = null;
         try { data = JSON.parse(x.responseText); } catch {}
         if (x.status < 300) resolve(data);
-        else reject(new Error((data && typeof data.detail === 'string' && data.detail) || `Server error (${x.status})`));
+        else reject(new Error((data && typeof data.detail === 'string' && data.detail) || `Server error (${x.status}) from ${API_HOST || 'this page'}. Open the Settings help: the backend address may be wrong.`));
       };
       x.onerror = () => reject(new Error('Could not reach the E4U server. Try again in a moment.'));
       x.send(body);
@@ -65,6 +68,22 @@
     });
   }
 
+  /* ---------- backend connection check ---------- */
+  async function checkBackend() {
+    const box = $('#conn');
+    const bad = t => { box.textContent = t; box.hidden = false; return false; };
+    if (NOT_SET) return bad('The backend address is not set. Edit js/config.js and set BACKEND_URL to your Space URL, then reload with a hard refresh.');
+    box.textContent = 'Connecting to the E4U server. Free servers can take up to a minute to wake up…'; box.hidden = false;
+    try {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 90000);
+      const r = await fetch(API + '/health', { signal: ctl.signal, cache: 'no-store' }); clearTimeout(to);
+      let j = null; try { j = await r.json(); } catch {}
+      if (r.ok && j && j.ok) { box.hidden = true; return true; }
+      if (r.status === 404) return bad(`No E4U backend found at ${API_HOST} (404). Check the spelling of BACKEND_URL, that the Space is Public, and that its status says Running.`);
+      return bad(`The backend at ${API_HOST} answered with an error (${r.status}). It may still be starting. Wait a minute and reload.`);
+    } catch { return bad(`Could not reach ${API_HOST}. The Space may be sleeping or building. Open its address in your browser, wait until it loads, then reload.`); }
+  }
+
   /* ---------- sign up ---------- */
   $('#authForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -81,7 +100,7 @@
 
   function enterEditor() {
     $('#who').textContent = account.username;
-    show('editorView'); resetRun(); setProgress(0);
+    show('editorView'); resetRun(); setProgress(0); checkBackend();
   }
 
   /* ---------- settings ---------- */
@@ -163,6 +182,7 @@
     const f = $('#file').files[0], prompt = $('#prompt').value.trim();
     if (!f || !fileOk) return setDrop('Choose a video first.', true);
     if (!prompt) return $('#prompt').focus();
+    if (!(await checkBackend())) return;
     resetRun(); $('#startBtn').disabled = true; setProgress(0); status('Uploading 0%');
     const fd = new FormData(); fd.append('video', f); fd.append('prompt', prompt);
     try {
