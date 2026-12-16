@@ -12,6 +12,7 @@ MAX_MB = int(os.getenv("MAX_MB", "200"))
 MAX_SECONDS = int(os.getenv("MAX_SECONDS", "600"))
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+LITE = os.getenv("LITE", "0") == "1"   # small free hosts: lower resolution, faster encode
 JOB_TTL = 3600
 MAX_ACTIVE = 6
 
@@ -322,9 +323,10 @@ def render(job, plan):
         crop, ow, oh = f"crop={cw}:{h},", cw, even(h)
     else:
         ow, oh = even(w), even(h)
-    if oh > 1920:
-        crop += "scale=-2:1920,"
-        ow, oh = even(ow * 1920 / oh), 1920
+    cap = 720 if LITE else 1920
+    if oh > cap:
+        crop += f"scale=-2:{cap},"
+        ow, oh = even(ow * cap / oh), cap
     if crop:
         log(job, f"Output size {ow}x{oh} ({'9:16 crop' if 'crop=' in crop else 'resize'})")
 
@@ -348,10 +350,10 @@ def render(job, plan):
         pass
     try:
         step(job, "rendering", "Rendering your video", 0.45)
-        log(job, "run: ffmpeg -i input -filter_complex_script graph.txt -c:v libx264 -preset veryfast -crf 23 out.mp4")
+        log(job, f"run: ffmpeg -i input -filter_complex_script graph.txt -c:v libx264 -preset {'ultrafast' if LITE else 'veryfast'} out.mp4")
         cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-progress", "pipe:1", "-nostats", "-i", str(job["src"]),
                "-filter_complex_script", "graph.txt", "-map", "[outv]", "-map", "[outa]", "-c:v", "libx264",
-               "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "out.mp4"]
+               "-preset", "ultrafast" if LITE else "veryfast", "-crf", "28" if LITE else "23", "-threads", "1" if LITE else "0", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "out.mp4"]
         with open(d / "ffmpeg.err", "w") as err:
             p = subprocess.Popen(cmd, cwd=d, stdout=subprocess.PIPE, stderr=err, text=True)
             for line in p.stdout:
@@ -435,7 +437,7 @@ def create_job(video: UploadFile = File(...), prompt: str = Form(...), x_gemini_
         raise HTTPException(400, str(e))
     if info["duration"] > MAX_SECONDS + 1:
         shutil.rmtree(d, ignore_errors=True)
-        raise HTTPException(400, "Video is longer than 10 minutes.")
+        raise HTTPException(400, f"Video is longer than {MAX_SECONDS // 60} min {MAX_SECONDS % 60} s limit." if MAX_SECONDS % 60 else f"Video is longer than {MAX_SECONDS // 60} minutes.")
     job = {"id": job_id, "dir": d, "src": src, "key": x_gemini_key, "prompt": prompt.strip()[:600], "status": "analyzing",
            "step": "Starting", "progress": 0.05, "log": [], "questions": [], "segments": [], "error": None, "out": None,
            "created": time.time()}
