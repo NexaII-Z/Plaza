@@ -1,31 +1,103 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Plaza Studio</title><meta name="description" content="Build, script and play 3D worlds together in your browser.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/plaza.css"></head>
-<body class="menu"><div id="app">
-<div id="rib"><button id="bf" class="file">☰ FILE</button><div id="tabs"><button data-p="home" class="on">HOME</button><button data-p="model">MODEL</button><button data-p="view">VIEW</button><button data-p="test">TEST</button></div><input id="fi" type="file" hidden></div>
-<div id="panel"><div class="pp" data-p="home"><div class="g" id="tools"><button data-t="select" class="on">⬉ Select</button><button data-t="move">✥ Move</button><button data-t="scale">⤡ Scale</button><button data-t="rotate">⟳ Rotate</button></div>
-<div class="g"><button id="bi">＋ Part</button><button id="bt">🧰 Toolbox</button><button id="bc">⧉ Copy</button><button id="bv">📋 Paste</button><button id="bu">Duplicate</button><button id="bd">🗑 Delete</button></div><div class="g"><button id="bm">☑ Multi</button></div></div>
-<div class="pp hide" data-p="model"><div class="g"><button id="bo2">＋ Insert Object</button></div><div class="g"><button id="bun">🧊 Union</button><button id="bneg">➖ Negate</button><button id="bint">✂ Intersect</button><button id="bsep">↔ Separate</button></div><div class="g"><button id="bw">🔗 Weld</button></div></div>
-<div class="pp hide" data-p="view"><div class="g"><button id="vq">Explorer</button><button id="vp2">Properties</button><button id="vo">Output</button><button id="vt">Toolbox</button></div></div>
-<div class="pp hide" data-p="test"><div class="g"><button class="pl" id="bp">▶ Play</button><button class="st" id="bx">■ Stop</button></div><div class="g"><button id="bmp">🌐 Multiplayer: Off</button><input id="room" maxlength="12" placeholder="ROOM" title="Room code"></div><div class="g"><button id="bav">🧑 Avatar</button><button id="bpub">🚀 Publish</button></div></div></div>
-<div id="main"><div id="vp"><canvas id="cv"></canvas><div id="gui"></div><div id="hud"></div>
-<div id="joy"><div id="knob"></div></div><div id="jb">⤒</div><div id="jd">⤓</div>
-<div id="ed"><button id="ec">✕ Close script</button><textarea id="ea" spellcheck="false"></textarea></div><div id="gbar"><button id="glogo" title="Menu">◼</button><div id="gpill"><button id="gmenu" title="Menu">☰</button><span></span><button id="cbub" title="Chat">💬</button></div></div><button id="play-exit">Exit</button>
-<div id="chat"><div id="ch"><span id="pc">👥 1</span></div><div id="cl"></div><div id="cb"><input id="ci" maxlength="120" placeholder="Press Enter to chat…" autocomplete="off"><button id="cs">➤</button></div></div>
-<div id="st"><div class="blobs"></div><div id="top"><div class="logo">PLAZA</div><input id="srch" placeholder="Search games" autocomplete="off"><button id="bell" title="Friend requests">🔔<i id="bn"></i></button></div>
-<div class="project-tabs"><button id="play-tab"><i>🏠</i>Home</button><button id="friends-tab"><i>👥</i>Friends</button><button id="avatar-tab"><i>🧑</i>Avatar</button><button id="templates-tab" class="on"><i>🛠</i>Create</button><button id="saved-tab"><i>📁</i>Projects</button><button id="settings-tab"><i>⚙️</i>Settings</button><button id="admin-tab" style="display:none"><i>🛡️</i>Admin</button><button id="online-tab"><i>🌐</i>Rooms</button></div>
-<div id="template-view" class="hv"><div class="chub"><h1>Create</h1><p>Start a world, upload assets and build with the toolbox.</p>
-<div class="subtabs"><button data-s="tpl" class="on">✨ Templates</button><button data-s="up">📤 Upload</button><button data-s="mine">🗂 My Assets</button></div>
-<div class="cp" id="c-tpl"><div class="tpls"><div class="card g1" data-k="base"><b>🟦</b>Baseplate<small>A flat world to build on</small></div><div class="card g2" data-k="terr"><b>⛰️</b>Terrain<small>Hills and valleys to explore</small></div><div class="card g3" id="exd"><b>🏎️</b>Driving Demo<small>A drivable car, ready to play</small></div><div class="card g2" id="hgo"><b>🌆</b>Hangout Plaza<small>A social map to chat and hang out</small></div><div class="card g4" id="so"><b>📂</b>Open file…<small>Load a .plaza project</small></div></div></div>
-<div class="cp hide" id="c-up"></div><div class="cp hide" id="c-mine"></div></div></div>
-<div id="saved-view" class="hv hide"><div id="saved-project-list"></div></div>
-<div id="avatar-view" class="hv hide"></div><div id="online-view" class="hv hide"></div><div id="pub-view" class="hv hide"></div></div></div>
-<div id="rc"><div id="ex" class="pn"><div class="ph">Explorer</div><div class="bd"></div></div>
-<div id="pr" class="pn"><div class="ph">Properties</div><div class="bd"></div></div><div id="tb" class="pn hide"><div class="ph">Toolbox</div><div class="tbh"><div class="tbp"><button data-k="model" class="on">📦 Models</button><button data-k="image">🖼 Images</button><button data-k="audio">🎵 Audio</button><button data-k="mine">👤 Mine</button></div><input id="tbq" placeholder="Search assets…" autocomplete="off"></div><div class="bd" id="tbl"></div></div></div></div>
-<div id="out"></div><input id="cmd" placeholder="Run a command (Lua)"><div id="menu" class="hide"></div><div id="gm"><div class="gmc"><div class="gmt"><button data-t="people" class="on">👥 People</button><button data-t="settings">⚙ Settings</button><button data-t="help">❓ Help</button></div><div id="gmb"></div><div class="gma"><button id="gml">Leave</button><button id="gmr">Respawn</button><button id="gmc" class="pri">Resume</button></div></div></div><div id="jn"></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js"></script>
-<script src="js/plaza.js"></script><script src="js/csg.js"></script><script src="js/avatar.js"></script><script src="js/net.js"></script><script src="js/ui.js"></script><script src="js/gizmo.js"></script><script src="js/main.js"></script><script src="js/config.js"></script><script src="js/cloud.js"></script><script src="js/account.js"></script><script src="js/assets.js"></script><script src="js/hangout.js"></script><script src="js/images.js"></script><script src="js/classes.js"></script><script src="js/portrait.js"></script><script src="js/admin.js"></script><script src="js/home.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E4U AI | Edit shorts by describing them</title>
+<meta name="description" content="Upload a video, describe the edit, and E4U AI cuts silences and adds captions for TikTok and YouTube Shorts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238b5cf6'/%3E%3Cpath d='M9 8h14v3H13v4h8v3h-8v4h10v3H9z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">E4U<span>AI</span></a>
+  <button id="settingsBtn" class="ghost" type="button" hidden>Settings</button>
+</header>
+
+<main>
+  <div id="strip" class="strip" aria-hidden="true"></div>
+
+  <section id="authView" class="view" hidden>
+    <h1>Describe the edit. E4U AI cuts it.</h1>
+    <p class="lead">Upload a video up to 10 minutes, say what you want, and get back a version with the dead air removed and captions added, sized for TikTok and Shorts.</p>
+    <form id="authForm" class="card" autocomplete="off">
+      <label>Username
+        <input id="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="letters, numbers, underscore">
+      </label>
+      <p class="hint">E4U AI runs on your own free Gemini key. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Create a key in Google AI Studio</a>, then paste it below.</p>
+      <label>Gemini API key
+        <input id="apikey" type="password" required autocomplete="off" spellcheck="false">
+      </label>
+      <button class="primary" id="authBtn">Test key and create account</button>
+      <p class="msg" id="authMsg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="editorView" class="view" hidden>
+    <p class="hint">Signed in as <b id="who"></b></p>
+
+    <form id="jobForm" class="card">
+      <label class="drop" id="drop" for="file">
+        <input type="file" id="file" accept="video/*" hidden>
+        <span id="dropText">Choose a video (up to 10 minutes)</span>
+      </label>
+      <label>What should change?
+        <textarea id="prompt" rows="3" maxlength="600" placeholder="Cut the dead air, add captions, keep it punchy."></textarea>
+      </label>
+      <button class="primary" id="startBtn">Start editing</button>
+    </form>
+
+    <div id="statusWrap" class="status" hidden>
+      <button id="statusBtn" class="pill" type="button" aria-expanded="false" aria-controls="logBox">
+        <span class="dot"></span><span id="statusText">Waiting</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div id="logBox" class="log" hidden></div>
+    </div>
+
+    <form id="qForm" class="card" hidden></form>
+
+    <div id="result" class="card" hidden>
+      <video id="outVideo" controls playsinline></video>
+      <a id="dl" class="primary linkbtn">Download video</a>
+      <button id="again" class="ghost" type="button">Edit another video</button>
+    </div>
+
+    <!-- AD SLOT: paste your ad code here once you are approved. Keep ads off the login and settings screens. -->
+  </section>
+</main>
+
+<footer class="foot"><a href="privacy.html">Privacy</a></footer>
+
+<dialog id="settingsDlg">
+  <h2>Settings</h2>
+  <p>Username: <b id="sUser"></b></p>
+  <p>Gemini key: <code id="sKey"></code></p>
+  <div class="row stack">
+    <button type="button" class="ghost" id="changeKey">Change key</button>
+    <button type="button" class="ghost danger" id="logout">Remove my data from this browser</button>
+    <button type="button" class="primary" id="closeSettings">Close</button>
+  </div>
+</dialog>
+
+<dialog id="confirmDlg">
+  <div id="confirmStep1">
+    <h2>Change your Gemini key?</h2>
+    <p>Are you sure? Your current key will be replaced on this device.</p>
+    <div class="row"><button type="button" class="ghost" id="cancel1">Cancel</button><button type="button" class="primary" id="yes1">Yes, change it</button></div>
+  </div>
+  <form id="keyForm" hidden>
+    <h2>New Gemini key</h2>
+    <input id="newKey" type="password" required autocomplete="off" spellcheck="false">
+    <p class="msg" id="keyMsg" role="status"></p>
+    <div class="row"><button type="button" class="ghost" id="cancel2">Cancel</button><button class="primary">Test and save</button></div>
+  </form>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/vault.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
